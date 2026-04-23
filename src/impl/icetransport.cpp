@@ -125,6 +125,24 @@ IceTransport::IceTransport(const Configuration &config, candidate_callback candi
 		jconfig.local_port_range_end = config.portRangeEnd;
 	}
 
+	// SOCKS5 proxy
+	juice_socks5_proxy_t socks5 = {};
+	if (config.proxyServer && config.proxyServer->type == ProxyServer::Type::Socks5) {
+		if (config.enableIceUdpMux) {
+			PLOG_WARNING << "SOCKS5 proxy is not supported with ICE UDP mux, ignoring proxy";
+		} else {
+			const auto &proxy = *config.proxyServer;
+			socks5.host = proxy.hostname.c_str();
+			socks5.port = proxy.port;
+			socks5.username = proxy.username ? proxy.username->c_str() : nullptr;
+			socks5.password = proxy.password ? proxy.password->c_str() : nullptr;
+			jconfig.socks5_proxy = &socks5;
+			PLOG_INFO << "Using SOCKS5 proxy \"" << proxy.hostname << ":" << proxy.port << "\"";
+		}
+	} else if (config.proxyServer && config.proxyServer->type == ProxyServer::Type::Http) {
+		PLOG_WARNING << "HTTP proxy is not supported for ICE with libjuice, ignoring proxy";
+	}
+
 	// Create agent
 	mAgent = decltype(mAgent)(juice_create(&jconfig), juice_destroy);
 	if (!mAgent)

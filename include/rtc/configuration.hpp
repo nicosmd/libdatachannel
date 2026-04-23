@@ -66,7 +66,7 @@ enum class TransportPolicy { All = RTC_TRANSPORT_POLICY_ALL, Relay = RTC_TRANSPO
 struct RTC_CPP_EXPORT Configuration {
 	// ICE settings
 	std::vector<IceServer> iceServers;
-	optional<ProxyServer> proxyServer; // libnice only
+	optional<ProxyServer> proxyServer; // SOCKS5 for libjuice and libnice, HTTP for libnice only
 	optional<string> bindAddress;      // libjuice only, default any
 
 	// Options

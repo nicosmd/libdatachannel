@@ -187,7 +187,7 @@ RTC_C_EXPORT void *rtcGetUserPointer(int i);
 typedef struct {
 	const char **iceServers;
 	int iceServersCount;
-	const char *proxyServer; // libnice only
+	const char *proxyServer; // SOCKS5 for libjuice and libnice, HTTP for libnice only
 	const char *bindAddress; // libjuice only, NULL means any
 	rtcCertificateType certificateType;
 	rtcTransportPolicy iceTransportPolicy;
